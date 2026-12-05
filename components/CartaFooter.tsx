@@ -73,7 +73,7 @@ export default function CartaFooter() {
         <span className="text-line">·</span>
         <Link href="/cookies" className="hover:text-parchment transition-colors">{t('home.footer.cookies')}</Link>
         <span className="text-line">·</span>
-        <Link href="/chat" className="text-amber font-semibold hover:underline">💬 {t('home.footer.chat')}</Link>
+        <Link href="/chat" className="text-amber font-semibold hover:underline">{t('home.footer.chat')}</Link>
       </div>
 
       {/* Créditos + acceso de personal */}

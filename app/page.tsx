@@ -259,7 +259,7 @@ export default function Home() {
                 </li>
                 <li>
                   <Link href="/chat" className="text-sand text-xs hover:text-parchment transition-colors">
-                    💬 {t('home.footer.chat')}
+                    {t('home.footer.chat')}
                   </Link>
                 </li>
               </ul>
