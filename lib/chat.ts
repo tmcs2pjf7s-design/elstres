@@ -52,4 +52,31 @@ export function ipDe(headers: Headers): string {
   return headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'desconocida'
 }
 
-export const UUID_RE =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// ---- Conservación (debe coincidir con la política de privacidad) ----
+export const PUBLICO_CONSERVAR_DIAS = 30
+export const PRIVADO_CONSERVAR_MESES = 12
+let ultimaLimpieza = 0
+
+/**
+ * Borra definitivamente los mensajes de la sala pública con más de 30 días y
+ * las conversaciones privadas sin actividad en 12 meses. Se llama al escribir
+ * en el chat y se ejecuta como mucho una vez por hora en cada instancia.
+ */
+export async function limpiarChatAntiguo(): Promise<void> {
+  if (Date.now() - ultimaLimpieza < 60 * 60 * 1000) return
+  ultimaLimpieza = Date.now()
+  try {
+    await pool.query(
+      'DELETE FROM chat_publico WHERE created_at < now() - make_interval(days => $1)',
+      [PUBLICO_CONSERVAR_DIAS]
+    )
+    await pool.query(
+      'DELETE FROM chat_conversaciones WHERE ultimo_mensaje_at < now() - make_interval(months => $1)',
+      [PRIVADO_CONSERVAR_MESES]
+    )
+  } catch (e) {
+    console.error('limpiarChatAntiguo failed:', e)
+  }
+}

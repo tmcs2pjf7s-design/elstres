@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { pool } from '@/lib/db'
 import { requireRole, isSessionPayload } from '@/lib/session'
-import { nuevoToken, limpiarTexto, CHAT_MAX_NOMBRE, CHAT_MAX_TEXTO } from '@/lib/chat'
+import { nuevoToken, limpiarTexto, CHAT_MAX_NOMBRE, CHAT_MAX_TEXTO, limpiarChatAntiguo } from '@/lib/chat'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
     if (!nombre || !texto) {
       return NextResponse.json({ error: 'Faltan datos' }, { status: 400 })
     }
+    await limpiarChatAntiguo()
     const { token, hash } = nuevoToken()
     const client = await pool.connect()
     try {

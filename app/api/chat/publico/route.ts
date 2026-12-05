@@ -5,6 +5,7 @@ import {
   hashToken, hashIp, ipDe, limpiarTexto, contieneEnlace,
   CHAT_AUTOR_HEADER, CHAT_MAX_NOMBRE, PUBLICO_MAX_TEXTO, PUBLICO_VENTANA_HORAS,
   PUBLICO_MAX_RAFAGA, PUBLICO_RAFAGA_SEG,
+  limpiarChatAntiguo,
 } from '@/lib/chat'
 
 export const dynamic = 'force-dynamic'
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
     const texto = limpiarTexto(body.texto, PUBLICO_MAX_TEXTO)
     if (!texto) return NextResponse.json({ error: 'Mensaje vacío' }, { status: 400 })
 
+    await limpiarChatAntiguo()
     const session = await getSession(req)
     const esStaff = !!session && (session.rol === 'admin' || session.rol === 'camarero') && body.comoStaff === true
 

@@ -60,6 +60,12 @@ export default function CookiesContent() {
                     <td className="p-3 border border-line">{t('cookies.table.nextPurpose')}</td>
                     <td className="p-3 border border-line">{t('cookies.table.session')}</td>
                   </tr>
+                  <tr className="bg-ink">
+                    <td className="p-3 border border-line font-mono">chat_*</td>
+                    <td className="p-3 border border-line">{t('cookies.table.localStorage')}</td>
+                    <td className="p-3 border border-line">{t('cookies.table.chatPurpose')}</td>
+                    <td className="p-3 border border-line">{t('cookies.table.untilCleared')}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>

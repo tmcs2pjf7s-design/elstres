@@ -39,6 +39,7 @@ export default function PrivacidadContent() {
               <li><strong>{t('privacidad.s2.contact.label')}</strong> {t('privacidad.s2.contact.desc')}</li>
               <li><strong>{t('privacidad.s2.order.label')}</strong> {t('privacidad.s2.order.desc')}</li>
               <li><strong>{t('privacidad.s2.tech.label')}</strong> {t('privacidad.s2.tech.desc')}</li>
+              <li><strong>{t('privacidad.s2.chat.label')}</strong> {t('privacidad.s2.chat.desc')}</li>
             </ul>
           </section>
 
@@ -57,12 +58,17 @@ export default function PrivacidadContent() {
                 <p className="font-semibold">{t('privacidad.s3.comms.label')}</p>
                 <p className="text-sand">{t('privacidad.s3.comms.desc')}</p>
               </div>
+              <div>
+                <p className="font-semibold">{t('privacidad.s3.chat.label')}</p>
+                <p className="text-sand">{t('privacidad.s3.chat.desc')}</p>
+              </div>
             </div>
           </section>
 
           <section>
             <h2 className="text-base font-bold text-parchment mb-3">{t('privacidad.s4.title')}</h2>
             <p>{t('privacidad.s4.pre')} <strong>{t('privacidad.s4.bold')}</strong> {t('privacidad.s4.post')}</p>
+            <p className="mt-3">{t('privacidad.s4.chat')}</p>
           </section>
 
           <section>
