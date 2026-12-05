@@ -92,12 +92,13 @@ function AdminContent() {
 
         {/* Accesos rápidos */}
         <h2 className="font-black text-lg mb-4">Accesos rápidos</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
           {[
             { href: '/cocina',           icon: '👨‍🍳', label: 'Cocina',      sub: 'Tiempo real' },
             { href: '/comandero',        icon: '🧑‍💼', label: 'Comandero',   sub: 'Gestión mesas' },
             { href: '/llevar',           icon: '🛵', label: 'Para llevar', sub: 'Hacer pedido' },
             { href: '/admin/historial',  icon: '📊', label: 'Historial',   sub: 'Cierre de caja' },
+            { href: '/comandero/chat',   icon: '💬', label: 'Chat',        sub: 'Clientes' },
           ].map(a => (
             <Link key={a.href} href={a.href}
               className="flex flex-col items-center gap-2 bg-white border border-gray-100 rounded-2xl p-4 hover:shadow-md transition-shadow text-center">

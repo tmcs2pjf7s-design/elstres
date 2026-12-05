@@ -1,0 +1,34 @@
+import { createHash, randomBytes, timingSafeEqual } from 'crypto'
+import { pool } from '@/lib/db'
+
+export const CHAT_MAX_TEXTO = 1000
+export const CHAT_MAX_NOMBRE = 60
+/** Mensajes que un cliente puede enviar por minuto en una conversación. */
+export const CHAT_MAX_POR_MINUTO = 10
+
+export const CHAT_TOKEN_HEADER = 'x-chat-token'
+
+export function nuevoToken(): { token: string; hash: string } {
+  const token = randomBytes(32).toString('hex')
+  return { token, hash: hashToken(token) }
+}
+
+export function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex')
+}
+
+/** Comprueba que el token del cliente corresponde a la conversación. */
+export async function tokenValido(conversacionId: string, token: string | null): Promise<boolean> {
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) return false
+  const { rows } = await pool.query('SELECT token_hash FROM chat_conversaciones WHERE id = $1', [conversacionId])
+  if (!rows[0]) return false
+  const a = Buffer.from(rows[0].token_hash, 'hex')
+  const b = Buffer.from(hashToken(token), 'hex')
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+export function limpiarTexto(v: unknown, max: number): string {
+  return typeof v === 'string' ? v.trim().slice(0, max) : ''
+}
+
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

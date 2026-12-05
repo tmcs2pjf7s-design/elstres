@@ -257,6 +257,11 @@ export default function Home() {
                     {t('home.footer.cookies')}
                   </Link>
                 </li>
+                <li>
+                  <Link href="/chat" className="text-sand text-xs hover:text-parchment transition-colors">
+                    💬 {t('home.footer.chat')}
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
