@@ -31,4 +31,25 @@ export function limpiarTexto(v: unknown, max: number): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : ''
 }
 
-export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+// ---- Sala pública ----
+export const PUBLICO_MAX_TEXTO = 300
+export const PUBLICO_VENTANA_HORAS = 24
+/** Máximo de mensajes por persona (identificador o IP) en PUBLICO_RAFAGA_SEG segundos. */
+export const PUBLICO_MAX_RAFAGA = 5
+export const PUBLICO_RAFAGA_SEG = 30
+export const CHAT_AUTOR_HEADER = 'x-chat-autor'
+
+/** Rechaza enlaces para evitar spam en la sala pública. */
+export function contieneEnlace(texto: string): boolean {
+  return /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|es|net|org|io|info|xyz|ru|cat|link|ly|me)\b)/i.test(texto)
+}
+
+export function hashIp(ip: string): string {
+  return createHash('sha256').update(`${ip}|${process.env.SESSION_SECRET ?? ''}`).digest('hex')
+}
+
+export function ipDe(headers: Headers): string {
+  return headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'desconocida'
+}
+
+export const UUID_RE =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

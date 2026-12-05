@@ -26,7 +26,7 @@ function cuando(iso: string) {
 }
 
 export default function ChatStaffPage() {
-  const [filtro, setFiltro] = useState<'abierta' | 'cerrada'>('abierta')
+  const [filtro, setFiltro] = useState<'abierta' | 'cerrada' | 'general'>('abierta')
   const [lista, setLista] = useState<Resumen[]>([])
   const [selId, setSelId] = useState<string | null>(null)
   const [detalle, setDetalle] = useState<Detalle | null>(null)
@@ -35,6 +35,7 @@ export default function ChatStaffPage() {
   const finRef = useRef<HTMLDivElement>(null)
 
   const cargarLista = useCallback(async () => {
+    if (filtro === 'general') return
     try {
       const res = await fetch(`/api/chat?estado=${filtro}`, { cache: 'no-store' })
       if (res.ok) setLista(await res.json())
@@ -112,16 +113,17 @@ export default function ChatStaffPage() {
             )}
           </div>
           <div className="flex gap-1">
-            {(['abierta', 'cerrada'] as const).map(f => (
+            {(['abierta', 'cerrada', 'general'] as const).map(f => (
               <button key={f} onClick={() => { setFiltro(f); setSelId(null) }}
                 className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${filtro === f ? 'bg-accent text-white' : 'bg-gray-100 text-gray-600'}`}>
-                {f === 'abierta' ? 'Abiertas' : 'Cerradas'}
+                {f === 'abierta' ? 'Privados' : f === 'cerrada' ? 'Cerrados' : 'Sala general'}
               </button>
             ))}
           </div>
         </div>
       </header>
 
+      {filtro === 'general' ? <SalaGeneralStaff /> : (
       <main className="max-w-5xl w-full mx-auto px-4 py-4 flex-1 grid md:grid-cols-[300px_1fr] gap-4">
         {/* Lista de conversaciones (en móvil se oculta al abrir una) */}
         <aside className={`bg-white rounded-2xl border border-gray-100 overflow-y-auto max-h-[calc(100vh-7rem)] ${selId ? 'hidden md:block' : ''}`}>
@@ -199,6 +201,104 @@ export default function ChatStaffPage() {
           )}
         </section>
       </main>
+      )}
     </div>
+  )
+}
+
+interface MensajePublico { id: string; autor_nombre: string; es_staff: boolean; texto: string; created_at: string }
+
+/** Sala pública de clientes: el personal la lee, escribe como personal y borra mensajes. */
+function SalaGeneralStaff() {
+  const [mensajes, setMensajes] = useState<MensajePublico[]>([])
+  const [texto, setTexto] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const finRef = useRef<HTMLDivElement>(null)
+
+  const cargar = useCallback(async () => {
+    try {
+      const res = await fetch('/api/chat/publico', { cache: 'no-store' })
+      if (res.ok) setMensajes(await res.json())
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    cargar()
+    const iv = setInterval(cargar, POLL_CONV_MS)
+    return () => clearInterval(iv)
+  }, [cargar])
+
+  useEffect(() => {
+    finRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [mensajes.length])
+
+  const borrar = async (m: MensajePublico) => {
+    if (!confirm(`¿Borrar el mensaje de ${m.autor_nombre}?\n\n"${m.texto}"`)) return
+    const res = await fetch(`/api/chat/publico/${m.id}`, { method: 'DELETE' })
+    if (res.ok) setMensajes(ms => ms.filter(x => x.id !== m.id))
+  }
+
+  const enviar = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const msg = texto.trim()
+    if (!msg || enviando) return
+    setEnviando(true)
+    try {
+      const res = await fetch('/api/chat/publico', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texto: msg, comoStaff: true }),
+      })
+      if (res.ok) { setTexto(''); await cargar() }
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <main className="max-w-3xl w-full mx-auto px-4 py-4 flex-1">
+      <section className="bg-white rounded-2xl border border-gray-100 flex flex-col max-h-[calc(100vh-7rem)]">
+        <div className="px-4 py-3 border-b border-gray-100">
+          <p className="font-bold">Sala general</p>
+          <p className="text-xs text-gray-500">Visible para todos los clientes (últimas 24 h). Pulsa 🗑 para borrar un mensaje inapropiado.</p>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-2 min-h-[300px]">
+          {mensajes.length === 0 && <p className="text-gray-400 text-sm">No hay mensajes en las últimas 24 h.</p>}
+          {mensajes.map(m => (
+            <div key={m.id} className={`group flex items-start gap-2 ${m.es_staff ? 'justify-end' : 'justify-start'}`}>
+              {m.es_staff && (
+                <button onClick={() => borrar(m)} title="Borrar" className="text-gray-300 hover:text-red-500 text-sm mt-2">🗑</button>
+              )}
+              <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${m.es_staff ? 'bg-accent text-white' : 'bg-gray-100 text-gray-800'}`}>
+                <p className={`text-[11px] font-semibold mb-0.5 ${m.es_staff ? 'text-white/70' : 'text-gray-500'}`}>
+                  {m.autor_nombre}{m.es_staff && ' · personal'}
+                </p>
+                <p className="whitespace-pre-wrap break-words">{m.texto}</p>
+                <p className={`text-[10px] mt-1 text-right ${m.es_staff ? 'text-white/60' : 'text-gray-400'}`}>{cuando(m.created_at)}</p>
+              </div>
+              {!m.es_staff && (
+                <button onClick={() => borrar(m)} title="Borrar" className="text-gray-300 hover:text-red-500 text-sm mt-2">🗑</button>
+              )}
+            </div>
+          ))}
+          <div ref={finRef} />
+        </div>
+        <form onSubmit={enviar} className="border-t border-gray-100 p-3 flex gap-2">
+          <textarea
+            value={texto}
+            onChange={e => setTexto(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(e) } }}
+            maxLength={300}
+            rows={2}
+            placeholder="Escribir en la sala como personal…"
+            className="flex-1 resize-none border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-accent"
+          />
+          <button type="submit" disabled={enviando || !texto.trim()}
+            className="self-end bg-accent text-white font-bold text-sm px-4 py-2.5 rounded-xl disabled:opacity-50">
+            Enviar
+          </button>
+        </form>
+      </section>
+    </main>
   )
 }
