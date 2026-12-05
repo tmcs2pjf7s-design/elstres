@@ -66,12 +66,14 @@ export default function CartaFooter() {
       </div>
 
       {/* Legal */}
-      <div className="flex items-center gap-3 mt-6 pt-5 border-t border-line">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-6 pt-5 border-t border-line">
         <Link href="/alergenos" className="text-amber font-semibold hover:underline">{t('menu.portada.allergensLink')}</Link>
         <span className="text-line">·</span>
         <Link href="/privacidad" className="hover:text-parchment transition-colors">{t('home.footer.privacy')}</Link>
         <span className="text-line">·</span>
         <Link href="/cookies" className="hover:text-parchment transition-colors">{t('home.footer.cookies')}</Link>
+        <span className="text-line">·</span>
+        <Link href="/chat" className="text-amber font-semibold hover:underline">💬 {t('home.footer.chat')}</Link>
       </div>
 
       {/* Créditos + acceso de personal */}
