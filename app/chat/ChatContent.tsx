@@ -5,8 +5,10 @@ import { useLanguage } from '@/context/LanguageContext'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import SalaGeneral from './SalaGeneral'
 import ChatPrivado from './ChatPrivado'
+import Juegos from './Juegos'
 
-type Pestana = 'general' | 'privado'
+type Pestana = 'general' | 'privado' | 'juegos'
+const PESTANAS: Pestana[] = ['general', 'privado', 'juegos']
 const PESTANA_KEY = 'chat_pestana'
 
 export default function ChatContent() {
@@ -15,7 +17,9 @@ export default function ChatContent() {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(PESTANA_KEY) === 'privado') setPestana('privado')
+      const deUrl = new URLSearchParams(window.location.search).get('tab')
+      const guardada = deUrl ?? localStorage.getItem(PESTANA_KEY)
+      if (PESTANAS.includes(guardada as Pestana)) setPestana(guardada as Pestana)
     } catch {}
   }, [])
 
@@ -37,10 +41,11 @@ export default function ChatContent() {
       <main className="max-w-3xl w-full mx-auto px-5 py-8 flex-1 flex flex-col">
         <h1 className="text-3xl font-black mb-4 text-parchment">{t('chat.title')}</h1>
 
-        <div className="flex gap-2 mb-4" role="tablist">
+        <div className="flex flex-wrap gap-2 mb-4" role="tablist">
           {([
             ['general', t('chat.tab.general')],
             ['privado', t('chat.tab.privado')],
+            ['juegos', t('chat.tab.juegos')],
           ] as [Pestana, string][]).map(([p, label]) => (
             <button
               key={p}
@@ -55,7 +60,7 @@ export default function ChatContent() {
           ))}
         </div>
 
-        {pestana === 'general' ? <SalaGeneral /> : <ChatPrivado />}
+        {pestana === 'general' ? <SalaGeneral /> : pestana === 'privado' ? <ChatPrivado /> : <Juegos />}
       </main>
     </div>
   )
