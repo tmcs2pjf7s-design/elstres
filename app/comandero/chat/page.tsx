@@ -206,9 +206,15 @@ export default function ChatStaffPage() {
   )
 }
 
-interface MensajePublico { id: string; autor_nombre: string; es_staff: boolean; texto: string; created_at: string }
+interface MensajePublico {
+  id: string; autor_nombre: string; es_staff: boolean; texto: string; created_at: string
+  tiene_foto: boolean; pendiente: boolean
+}
 
-/** Sala pública de clientes: el personal la lee, escribe como personal y borra mensajes. */
+/**
+ * Sala pública de clientes: el personal la lee, escribe como personal, borra
+ * mensajes y revisa las fotos, que no se publican hasta que alguien las aprueba.
+ */
 function SalaGeneralStaff() {
   const [mensajes, setMensajes] = useState<MensajePublico[]>([])
   const [texto, setTexto] = useState('')
@@ -233,10 +239,18 @@ function SalaGeneralStaff() {
   }, [mensajes.length])
 
   const borrar = async (m: MensajePublico) => {
-    if (!confirm(`¿Borrar el mensaje de ${m.autor_nombre}?\n\n"${m.texto}"`)) return
+    const que = m.pendiente ? `¿Rechazar la foto de ${m.autor_nombre}? No se publicará.` : `¿Borrar el mensaje de ${m.autor_nombre}?`
+    if (!confirm(m.texto ? `${que}\n\n"${m.texto}"` : que)) return
     const res = await fetch(`/api/chat/publico/${m.id}`, { method: 'DELETE' })
     if (res.ok) setMensajes(ms => ms.filter(x => x.id !== m.id))
   }
+
+  const aprobar = async (m: MensajePublico) => {
+    const res = await fetch(`/api/chat/publico/${m.id}`, { method: 'PATCH' })
+    if (res.ok) setMensajes(ms => ms.map(x => x.id === m.id ? { ...x, pendiente: false } : x))
+  }
+
+  const pendientes = mensajes.filter(m => m.pendiente).length
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -259,8 +273,13 @@ function SalaGeneralStaff() {
     <main className="max-w-3xl w-full mx-auto px-4 py-4 flex-1">
       <section className="bg-white rounded-2xl border border-gray-100 flex flex-col max-h-[calc(100vh-7rem)]">
         <div className="px-4 py-3 border-b border-gray-100">
-          <p className="font-bold">Sala general</p>
-          <p className="text-xs text-gray-500">Visible para todos los clientes (últimas 24 h). Pulsa 🗑 para borrar un mensaje inapropiado.</p>
+          <p className="font-bold flex items-center gap-2">
+            Sala general
+            {pendientes > 0 && (
+              <span className="bg-yellow-500 text-white text-xs font-bold rounded-full px-2 py-0.5">{pendientes} foto{pendientes > 1 ? 's' : ''} por revisar</span>
+            )}
+          </p>
+          <p className="text-xs text-gray-500">Visible para todos los clientes (últimas 24 h). Pulsa 🗑 para borrar un mensaje inapropiado. Las fotos no se publican hasta que pulses «Aprobar».</p>
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-2 min-h-[300px]">
           {mensajes.length === 0 && <p className="text-gray-400 text-sm">No hay mensajes en las últimas 24 h.</p>}
@@ -269,11 +288,24 @@ function SalaGeneralStaff() {
               {m.es_staff && (
                 <button onClick={() => borrar(m)} title="Borrar" className="text-gray-300 hover:text-red-500 text-sm mt-2">🗑</button>
               )}
-              <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${m.es_staff ? 'bg-accent text-white' : 'bg-gray-100 text-gray-800'}`}>
+              <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${m.es_staff ? 'bg-accent text-white'
+                : m.pendiente ? 'bg-yellow-50 text-gray-800 border-2 border-yellow-400' : 'bg-gray-100 text-gray-800'}`}>
                 <p className={`text-[11px] font-semibold mb-0.5 ${m.es_staff ? 'text-white/70' : 'text-gray-500'}`}>
-                  {m.autor_nombre}{m.es_staff && ' · personal'}
+                  {m.autor_nombre}{m.es_staff && ' · personal'}{m.pendiente && ' · pendiente de revisión (solo lo ve el personal)'}
                 </p>
-                <p className="whitespace-pre-wrap break-words">{m.texto}</p>
+                {m.tiene_foto && (
+                  <a href={`/api/chat/publico/${m.id}/foto`} target="_blank" rel="noopener noreferrer" className="block mb-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/chat/publico/${m.id}/foto`} alt={`Foto de ${m.autor_nombre}`} loading="lazy" className="rounded-lg max-h-60 w-auto" />
+                  </a>
+                )}
+                {m.texto && <p className="whitespace-pre-wrap break-words">{m.texto}</p>}
+                {m.pendiente && (
+                  <div className="flex gap-2 mt-2">
+                    <button onClick={() => aprobar(m)} className="bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✓ Aprobar</button>
+                    <button onClick={() => borrar(m)} className="bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">✕ Rechazar</button>
+                  </div>
+                )}
                 <p className={`text-[10px] mt-1 text-right ${m.es_staff ? 'text-white/60' : 'text-gray-400'}`}>{cuando(m.created_at)}</p>
               </div>
               {!m.es_staff && (
