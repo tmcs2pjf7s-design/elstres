@@ -30,12 +30,13 @@ export default function JuegosStaffPage() {
           <div>
             <p className="font-bold">Cómo juegan los clientes</p>
             <p className="text-sm text-gray-500">
-              Escanean el QR de su mesa y pulsan <strong>🎮 Juegos</strong> (o van a /chat → Juegos). El 3 en raya lo
-              juegan solos entre mesas; el trivial, la encuesta y la porra los lanzas tú desde aquí.
+              Escanean el QR de su mesa y pulsan <strong>🎮 Juegos</strong> (o van a /chat → Juegos). El bingo y el 3 en
+              raya funcionan solos, sin personal; el trivial, la encuesta y la porra los lanzas tú desde aquí.
             </p>
           </div>
           <Link href="/comandero/trivial" className="bg-accent text-white font-bold text-sm px-5 py-2.5 rounded-xl">🧠 Dirigir el trivial →</Link>
         </section>
+        <BingoStaff />
         <EncuestaStaff />
         <PorraStaff />
       </main>
@@ -234,6 +235,65 @@ function PorraStaff() {
         </form>
       )}
       <p className="text-[11px] text-gray-400 mt-3">Sin dinero. Cierra las apuestas cuando empiece el partido. Puntos: 3 por resultado exacto, 1 por acertar ganador o empate.</p>
+      {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+    </section>
+  )
+}
+
+interface BingoEstado {
+  partida: null | {
+    id: string; fase: 'espera' | 'jugando' | 'fin'; cancelada: boolean
+    mesas: { numero: number; tipo: string }[]; bolas: number[]
+    linea: { numero: number; tipo: string }[] | null; bingo: { numero: number; tipo: string }[] | null
+  }
+}
+
+/** El bingo funciona solo; aquí solo se ve cómo va y se puede cancelar si hace falta. */
+function BingoStaff() {
+  const [estado, setEstado] = useState<BingoEstado | null>(null)
+  const [error, setError] = useState('')
+
+  const cargar = useCallback(async () => {
+    try {
+      const res = await fetch('/api/juegos/bingo', { cache: 'no-store' })
+      if (res.ok) setEstado(await res.json())
+    } catch {}
+  }, [])
+  useEffect(() => {
+    cargar()
+    const iv = setInterval(cargar, POLL_MS)
+    return () => clearInterval(iv)
+  }, [cargar])
+
+  const p = estado?.partida
+  const lista = (ms: { numero: number; tipo: string }[]) => ms.map(nombreMesa).join(', ')
+  const cancelar = async () => {
+    if (!p || !confirm('¿Cancelar la partida de bingo en curso?')) return
+    setError(await llamar(`/api/juegos/bingo/${p.id}`, 'DELETE'))
+    cargar()
+  }
+
+  return (
+    <section className="bg-white rounded-2xl border border-gray-100 p-5 md:col-span-2">
+      <p className="font-bold mb-1">🎱 Bingo automático</p>
+      <p className="text-xs text-gray-500 mb-3">
+        Lo abre cualquier mesa desde Juegos → Bingo. Tras 60 s para apuntarse (mínimo 2 mesas) las bolas salen solas cada 6 s
+        y el sistema canta la línea y el bingo. No tienes que hacer nada.
+      </p>
+      {!p ? <p className="text-sm text-gray-400">No hay partidas recientes.</p> : (
+        <div className="text-sm space-y-1">
+          <p>
+            <strong>{p.cancelada ? 'Cancelada' : p.fase === 'espera' ? 'Esperando mesas' : p.fase === 'jugando' ? 'En juego' : 'Terminada'}</strong>
+            {' · '}{p.mesas.length} mesas{p.mesas.length > 0 && ` (${lista(p.mesas)})`}
+            {p.bolas.length > 0 && ` · ${p.bolas.length} bolas`}
+          </p>
+          {p.linea && <p>📣 Línea: {lista(p.linea)}</p>}
+          {p.bingo && <p>🎉 Bingo: {lista(p.bingo)}</p>}
+          {p.fase !== 'fin' && (
+            <button onClick={cancelar} className="text-gray-400 hover:text-red-500 text-xs underline">Cancelar partida</button>
+          )}
+        </div>
+      )}
       {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
     </section>
   )

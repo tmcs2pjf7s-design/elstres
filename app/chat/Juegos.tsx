@@ -7,9 +7,10 @@ import Trivial from './juegos/Trivial'
 import TresEnRaya from './juegos/TresEnRaya'
 import Encuesta from './juegos/Encuesta'
 import Porra from './juegos/Porra'
+import Bingo from './juegos/Bingo'
 
-type Juego = 'trivial' | 'tres' | 'encuesta' | 'porra'
-const JUEGOS: Juego[] = ['trivial', 'tres', 'encuesta', 'porra']
+type Juego = 'trivial' | 'bingo' | 'tres' | 'encuesta' | 'porra'
+const JUEGOS: Juego[] = ['trivial', 'bingo', 'tres', 'encuesta', 'porra']
 const JUEGO_KEY = 'chat_juego'
 
 /** Pestaña "Juegos" de /chat: menú con los juegos entre mesas. */
@@ -60,9 +61,10 @@ export default function Juegos() {
           <button onClick={() => setCambiando(true)} className="text-sand underline text-xs">{t('juegos.selector.cambiar')}</button>
         </div>
       )}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-5">
         {([
           ['trivial', '🧠', t('juegos.menu.trivial')],
+          ['bingo', '🎱', t('juegos.menu.bingo')],
           ['tres', '⭕', t('juegos.menu.tres')],
           ['encuesta', '📊', t('juegos.menu.encuesta')],
           ['porra', '⚽', t('juegos.menu.porra')],
@@ -79,6 +81,7 @@ export default function Juegos() {
         ))}
       </div>
       {juego === 'trivial' && <Trivial mesaId={mesaId} />}
+      {juego === 'bingo' && <Bingo mesaId={mesaId} />}
       {juego === 'tres' && <TresEnRaya mesaId={mesaId} />}
       {juego === 'encuesta' && <Encuesta mesaId={mesaId} />}
       {juego === 'porra' && <Porra mesaId={mesaId} />}
