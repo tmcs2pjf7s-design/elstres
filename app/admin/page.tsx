@@ -99,7 +99,7 @@ function AdminContent() {
             { href: '/llevar',           icon: '🛵', label: 'Para llevar', sub: 'Hacer pedido' },
             { href: '/admin/historial',  icon: '📊', label: 'Historial',   sub: 'Cierre de caja' },
             { href: '/comandero/chat',   icon: '💬', label: 'Chat',        sub: 'Clientes' },
-            { href: '/comandero/trivial', icon: '🧠', label: 'Trivial',    sub: 'Juego entre mesas' },
+            { href: '/comandero/juegos', icon: '🎮', label: 'Juegos',     sub: 'Entre mesas' },
           ].map(a => (
             <Link key={a.href} href={a.href}
               className="flex flex-col items-center gap-2 bg-white border border-gray-100 rounded-2xl p-4 hover:shadow-md transition-shadow text-center">

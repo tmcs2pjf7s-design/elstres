@@ -84,7 +84,7 @@ export default function TrivialStaffPage() {
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <Link href="/comandero" className="text-gray-400 text-sm font-medium">← Comandero</Link>
+            <Link href="/comandero/juegos" className="text-gray-400 text-sm font-medium">← Juegos</Link>
             <span className="font-black text-lg">🧠 Trivial entre mesas</span>
           </div>
           <button onClick={() => setVerBanco(v => !v)}
@@ -102,7 +102,7 @@ export default function TrivialStaffPage() {
               <p className="font-bold mb-1">{p?.fase === 'fin' ? 'Partida terminada' : 'No hay ninguna partida'}</p>
               <p className="text-sm text-gray-500 mb-4">
                 Las mesas juegan desde <strong>/chat → Juegos</strong> después de escanear el QR de su mesa
-                (en la carta de la mesa hay un botón «Trivial»). Crea la partida, espera a que se apunten y pulsa «Empezar».
+                (en la carta de la mesa hay un botón «Juegos»). Crea la partida, espera a que se apunten y pulsa «Empezar».
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <label className="text-sm">

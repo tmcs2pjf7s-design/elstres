@@ -10,7 +10,7 @@ import { useCart } from '@/context/CartContext'
 import { useLanguage } from '@/context/LanguageContext'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import Link from 'next/link'
-import { recordarMesa } from '@/app/chat/Juegos'
+import { recordarMesa } from '@/app/chat/juegos/mesa'
 
 type Step = 'menu' | 'carrito' | 'auth' | 'datos' | 'confirmado'
 
@@ -318,7 +318,7 @@ export default function MesaPage() {
             <div className="flex items-center gap-2">
               {mesa && (
                 <Link href="/chat?tab=juegos" className="text-xs text-amber border border-amber/60 px-3 py-1.5 rounded-full font-semibold hover:bg-amber hover:text-ink">
-                  🧠 {t('juegos.enlaceMesa')}
+                  🎮 {t('juegos.enlaceMesa')}
                 </Link>
               )}
               <LanguageSwitcher variant="dark" />

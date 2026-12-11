@@ -276,9 +276,9 @@ export default function ComanderoPage() {
               className="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200">
               💬 Chat
             </Link>
-            <Link href="/comandero/trivial"
+            <Link href="/comandero/juegos"
               className="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200">
-              🧠 Trivial
+              🎮 Juegos
             </Link>
             <InstalarApp />
             <div className="flex items-center gap-2 ml-1 pl-2 border-l border-gray-200">
