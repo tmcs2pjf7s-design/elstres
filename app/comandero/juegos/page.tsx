@@ -30,8 +30,8 @@ export default function JuegosStaffPage() {
           <div>
             <p className="font-bold">Cómo juegan los clientes</p>
             <p className="text-sm text-gray-500">
-              Escanean el QR de su mesa y pulsan <strong>🎮 Juegos</strong> (o van a /chat → Juegos). El bingo y el 3 en
-              raya funcionan solos, sin personal; el trivial, la encuesta y la porra los lanzas tú desde aquí.
+              Escanean el QR de su mesa y pulsan <strong>🎮 Juegos</strong> (o van a /chat → Juegos). El bingo, Dibuja y
+              adivina y el 3 en raya funcionan solos, sin personal; el trivial, la encuesta y la porra los lanzas tú desde aquí.
             </p>
           </div>
           <Link href="/comandero/trivial" className="bg-accent text-white font-bold text-sm px-5 py-2.5 rounded-xl">🧠 Dirigir el trivial →</Link>

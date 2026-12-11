@@ -1,16 +1,21 @@
 'use client'
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useLanguage } from '@/context/LanguageContext'
 import { mesaGuardada, useNombreMesa } from './juegos/mesa'
 import SelectorMesa, { MesaLista } from './juegos/SelectorMesa'
-import Trivial from './juegos/Trivial'
-import TresEnRaya from './juegos/TresEnRaya'
-import Encuesta from './juegos/Encuesta'
-import Porra from './juegos/Porra'
-import Bingo from './juegos/Bingo'
 
-type Juego = 'trivial' | 'bingo' | 'tres' | 'encuesta' | 'porra'
-const JUEGOS: Juego[] = ['trivial', 'bingo', 'tres', 'encuesta', 'porra']
+// Cada juego se descarga solo cuando se abre, para que /chat siga siendo ligero.
+const Cargando = () => <p className="text-sand text-sm">…</p>
+const Trivial = dynamic(() => import('./juegos/Trivial'), { ssr: false, loading: Cargando })
+const Bingo = dynamic(() => import('./juegos/Bingo'), { ssr: false, loading: Cargando })
+const Dibuja = dynamic(() => import('./juegos/Dibuja'), { ssr: false, loading: Cargando })
+const TresEnRaya = dynamic(() => import('./juegos/TresEnRaya'), { ssr: false, loading: Cargando })
+const Encuesta = dynamic(() => import('./juegos/Encuesta'), { ssr: false, loading: Cargando })
+const Porra = dynamic(() => import('./juegos/Porra'), { ssr: false, loading: Cargando })
+
+type Juego = 'trivial' | 'bingo' | 'dibuja' | 'tres' | 'encuesta' | 'porra'
+const JUEGOS: Juego[] = ['trivial', 'bingo', 'dibuja', 'tres', 'encuesta', 'porra']
 const JUEGO_KEY = 'chat_juego'
 
 /** Pestaña "Juegos" de /chat: menú con los juegos entre mesas. */
@@ -61,10 +66,11 @@ export default function Juegos() {
           <button onClick={() => setCambiando(true)} className="text-sand underline text-xs">{t('juegos.selector.cambiar')}</button>
         </div>
       )}
-      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-5">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-5">
         {([
           ['trivial', '🧠', t('juegos.menu.trivial')],
           ['bingo', '🎱', t('juegos.menu.bingo')],
+          ['dibuja', '🎨', t('juegos.menu.dibuja')],
           ['tres', '⭕', t('juegos.menu.tres')],
           ['encuesta', '📊', t('juegos.menu.encuesta')],
           ['porra', '⚽', t('juegos.menu.porra')],
@@ -82,6 +88,7 @@ export default function Juegos() {
       </div>
       {juego === 'trivial' && <Trivial mesaId={mesaId} />}
       {juego === 'bingo' && <Bingo mesaId={mesaId} />}
+      {juego === 'dibuja' && <Dibuja mesaId={mesaId} />}
       {juego === 'tres' && <TresEnRaya mesaId={mesaId} />}
       {juego === 'encuesta' && <Encuesta mesaId={mesaId} />}
       {juego === 'porra' && <Porra mesaId={mesaId} />}
